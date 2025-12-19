@@ -1,0 +1,45 @@
+name: Qodana Scan
+on: [push, pull_request]
+
+jobs:
+  qodana:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        
+      - name: Qodana Scan
+        uses: JetBrains/qodana-action@v2024.1.3
+        with:
+          # Path to the directory to be analyzed
+          path: . # specify the path to your codebase
+          # Additional Qodana CLI arguments. Separate multiple arguments with commas (`,`).
+          args: # optional, default is
+          # Directory to store the analysis results
+          results-dir: ${{ runner.temp }}/qodana/results # optional, default is ${{ runner.temp }}/qodana/results
+          # Directory to store Qodana caches
+          cache-dir: ${{ runner.temp }}/qodana/caches # optional, default is ${{ runner.temp }}/qodana/caches
+          # Automatically restore and save Qodana caches using GitHub caches
+          use-caches: true # optional, default is true
+          # Set the primary cache key
+          primary-cache-key: qodana-2024.1-${{ github.ref }}-${{ github.sha }} # optional, default is qodana-2024.1-${{ github.ref }}-${{ github.sha }}
+          # Set the additional cache key
+          additional-cache-key: qodana-2024.1-${{ github.ref }} # optional, default is qodana-2024.1-${{ github.ref }}
+          # Upload cache for the default branch only
+          cache-default-branch-only: false # optional, default is false
+          # Upload Qodana results (SARIF, other artifacts, logs) as an artifact to the job
+          upload-result: false # optional, default is false
+          # Specify Qodana results artifact name, used for results uploading
+          artifact-name: qodana-report # optional, default is qodana-report
+          # Use annotations to mark the results in the GitHub user interface
+          use-annotations: true # optional, default is true
+          # Analyze ONLY changed files in a pull request
+          pr-mode: true # optional, default is true
+          # Post a comment with the Qodana results summary to the pull request
+          post-pr-comment: true # optional, default is true
+          # GitHub token to access the repository: post annotations, comments
+          github-token: ${{ github.token }} # optional, default is ${{ github.token }}
+          # Push Qodana fixes to the repository, can be none, branch to the current branch, or a pull request
+          push-fixes: none # optional, default is none
+          # Commit message for the commit with quick-fixes. Not used if `push-fixes` is set to `none`
+          commit-message: 🤖 Apply quick-fixes by Qodana # optional, default is 🤖 Apply quick-fixes by Qodana
